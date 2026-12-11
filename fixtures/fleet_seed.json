@@ -42,6 +42,7 @@
     {"channel": "CAN_A", "id_value": 416, "id_mask": 2047, "extended": false, "label": "逆变器专滤"},
     {"channel": "CAN_A", "id_value": 689, "id_mask": 2047, "extended": false, "label": "电池专滤"},
     {"channel": "CAN_A", "id_value": 419385573, "id_mask": 536870911, "extended": true, "label": "整车扩展专滤"},
+    {"channel": "CAN_A", "id_value": 419299328, "id_mask": 536805376, "extended": true, "label": "台架扩展段专滤"},
     {"channel": "CAN_B", "id_value": 801, "id_mask": 2047, "extended": false, "label": "仪表专滤"},
     {"channel": "CAN_B", "id_value": 1024, "id_mask": 2047, "extended": false, "label": "网关专滤"},
     {"channel": "CAN_B", "id_value": 417001744, "id_mask": 536870911, "extended": true, "label": "诊断扩展专滤"}

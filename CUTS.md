@@ -9,7 +9,7 @@
 | 3 | 错误指示仍落正式册 | `backend/drumcan/canfd/cuts/cut_03_esi_folio.py` | 错误被动帧进入废帧匣 |
 | 4 | 仲裁过滤漏放 | `backend/drumcan/canfd/cuts/cut_04_filter_leak.py` | 用原掩码，不放宽低四位 |
 | 5 | 填充位语义破坏 | `backend/drumcan/canfd/cuts/cut_05_stuff_break.py` | 五个相同位后必须是相反位 |
-| 6 | 扩展标识未登记 | `backend/drumcan/canfd/cuts/cut_06_ext_unreg.py` | 扩展帧必须命中电控登记 |
+| 6 | 扩展标识未登记 | `backend/drumcan/canfd/cuts/cut_06_ext_unreg.py` | 扩展帧必须命中电控登记；未登记一律禁升正式录包册（甲口径） |
 | 7 | 双电控争用双写 | `backend/drumcan/canfd/cuts/cut_07_dual_ecu.py` | 一个标识只归登记上的那一台 |
 | 8 | 数据场半截 | `backend/drumcan/canfd/cuts/cut_08_data_short.py` | 缺字节就拒绝，不用零补齐 |
 | 9 | 总线序号回绕 | `backend/drumcan/canfd/cuts/cut_09_seq_wrap.py` | 65535 的下一格 0 算前进 |
@@ -19,3 +19,12 @@
 | 13 | 录包日志半写 | `backend/drumcan/canfd/cuts/cut_13_half_folio.py` | 册页与册脊同一事务 |
 | 14 | 负载板越阈假绿 | `backend/drumcan/canfd/cuts/cut_14_load_fake_green.py` | 越阈灯色为越阈 |
 | 15 | 废帧匣混读假绿 | `backend/drumcan/canfd/cuts/cut_15_scrap_mix.py` | 匣子只读废帧表 |
+
+## drumcan-06 武装与甲口径
+
+- 武装开关：环境变量 `DRUMCAN_ARM_CUT06=1`。默认不设，cut_06 维持旁观，十五处切口的母仓正式行为不变。
+- 武装突变：把未登记扩展帧的 `registered` 洗白，能骗偏 `decode_svc` 的判定（复现「白名单外扩展帧被放行」），但只是演练现场。
+- 硬闸（生产防线，与判定解耦）：`backend/drumcan/services/registry_gate.py` 在升册与预览前只按电控登记原表复核，不读 snapshot、不信上游登记态。未登记 29 位扩展帧一律改判废帧，正式录包册零增，废帧匣留 `ext_unreg` 痕迹，响应带 `gate_refused/gate_code`。
+- 并发：`feed_svc.ingest` 用进程内锁把「复核 + 落库」串行化，双路并发推同一未登记扩展帧两边均拒升。
+- 单选口径：甲（未登记禁升正式录包），不引入乙路径的草稿/补登升册。
+- 验收：`tests/test_drumcan_06_ext_gate.py`（含武装两态、并发、延迟预算、对照组），复现脚本在 `repro/`。

@@ -52,6 +52,19 @@ createApp({
       return out;
     });
 
+    // drumcan-06：交割判定唯一口径，只有去向 folio 才可交割，未登记扩展帧一律拒升态。
+    const verdict = computed(() => {
+      const p = preview.value;
+      if (!p) return null;
+      const target = p.would || p.disposition;
+      if (target === "folio") {
+        return { ok: true, text: "可交割", note: "落库去向 folio" };
+      }
+      const reasons = ((p.report && p.report.reasons) || []).map((r) => r.text).join("；");
+      const gate = p.gate_refused ? "｜白名单硬闸拦截" : "";
+      return { ok: false, text: "拒升 · 不可交割", note: "落库去向 " + target + gate + (reasons ? "（" + reasons + "）" : "") };
+    });
+
     async function refresh() {
       if (!token.value) return;
       const me = await drumFetch("/api/session/me", {}, token.value);
@@ -157,7 +170,7 @@ createApp({
 
     return {
       token, display, username, password, err, busy, channels, folio, scrap, board,
-      preview, form, util, bytes, doLogin, logout, doPreview, doFeed,
+      preview, form, util, bytes, verdict, doLogin, logout, doPreview, doFeed,
     };
   },
   template: `
@@ -222,6 +235,10 @@ createApp({
         <h2>载荷字节格 / 判定回显</h2>
         <div class="bytes">
           <div v-for="(b,i) in bytes" :key="i" class="byte" :class="{flag: i===0}">{{ b }}</div>
+        </div>
+        <div v-if="verdict" class="verdict" :class="verdict.ok ? 'verdict-ok' : 'verdict-no'">
+          <span class="verdict-badge">{{ verdict.text }}</span>
+          <span class="verdict-note">{{ verdict.note }}</span>
         </div>
         <pre class="dump">{{ preview ? JSON.stringify(preview, null, 2) : '先点只解码或写入录包' }}</pre>
       </div>

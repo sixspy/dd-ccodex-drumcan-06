@@ -5,3 +5,9 @@ data/*.sqlite
 data/*.sqlite-wal
 data/*.sqlite-shm
 *.pyc
+# drumcan-06 验证脚本运行期产物
+repro/*.sqlite
+repro/*.sqlite-wal
+repro/*.sqlite-shm
+repro/*.log
+repro/par_*.json

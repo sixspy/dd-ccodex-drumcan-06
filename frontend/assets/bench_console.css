@@ -65,3 +65,20 @@ th, td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; }
 .err { color: var(--danger); } .ok { color: var(--ok); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 pre.dump { white-space: pre-wrap; font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+/* drumcan-06 交割判定徽标：可交割与拒升态视觉互斥。 */
+.verdict {
+  margin-top: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-left-width: 6px;
+}
+.verdict-badge { font-weight: 800; letter-spacing: 1px; padding: 5px 12px; border-radius: 3px; white-space: nowrap; }
+.verdict-note { color: var(--muted); font-size: 12px; }
+.verdict-ok { border-left-color: var(--ok); background: #142014; }
+.verdict-ok .verdict-badge { background: var(--ok); color: #0e120e; }
+.verdict-no { border-left-color: var(--danger); background: #241614; }
+.verdict-no .verdict-badge { background: var(--danger); color: #241009; }

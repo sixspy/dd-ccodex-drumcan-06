@@ -394,3 +394,26 @@ th { color: var(--dim); font-weight: 600; }
   .bus::before { display: none; }
   label { grid-template-columns: 1fr; }
 }
+
+/* drumcan-06 交割预览栏判定徽标：可交割与拒升态视觉互斥，杜绝未登记扩展帧被误读成可交割。 */
+.verdict {
+  margin-top: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--graphite-3);
+  border-left-width: 6px;
+}
+.verdict-badge {
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.verdict-note { color: var(--dim); font-size: 13px; }
+.verdict-ok { border-left-color: var(--signal); background: #12211a; }
+.verdict-ok .verdict-badge { background: var(--signal); color: #06210f; }
+.verdict-no { border-left-color: var(--oxide); background: #241614; }
+.verdict-no .verdict-badge { background: var(--oxide); color: #2a0d09; }

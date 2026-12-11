@@ -45,10 +45,12 @@ def run_cuts(snapshot: dict | None) -> list[dict]:
 
 def watch(snapshot: dict | None) -> dict:
     notes = run_cuts(snapshot)
-    mutated = apply_armed(dict(snapshot or {}), notes)
+    base = dict(snapshot or {})
+    mutated = apply_armed(dict(base), notes)
     armed = sum(1 for note in notes if note.get("armed"))
     return {
         "notes": notes,
         "armed_cuts": armed,
-        "cut_mutated": mutated != dict(snapshot or {}),
+        "cut_mutated": mutated != base,
+        "mutated": mutated,
     }

@@ -16,6 +16,7 @@ window.DrumPages.PreviewPage = {
       raw: "",
       report: null,
       would: "",
+      gateRefused: false,
       message: "",
       busy: false,
     };
@@ -27,6 +28,10 @@ window.DrumPages.PreviewPage = {
     },
     cuts: function () {
       return (this.report && this.report.cut_watch) || [];
+    },
+    deliverable: function () {
+      // 交割预览栏唯一口径：只有 would=folio 才可交割，其余（含未登记扩展帧）一律拒升态。
+      return this.would === "folio";
     },
   },
   watch: {
@@ -60,6 +65,7 @@ window.DrumPages.PreviewPage = {
       }
       this.report = result.data.report;
       this.would = result.data.would;
+      this.gateRefused = !!result.data.gate_refused;
     },
   },
   template: `
@@ -71,6 +77,12 @@ window.DrumPages.PreviewPage = {
         <button class="solid" type="button" @click="decode" :disabled="busy">解码</button>
       </div>
       <p v-if="message" class="banner bad">{{ message }}</p>
+      <div v-if="report" class="verdict" :class="deliverable ? 'verdict-ok' : 'verdict-no'">
+        <span class="verdict-badge">{{ deliverable ? "可交割" : "拒升 · 不可交割" }}</span>
+        <span class="verdict-note">
+          落库去向 {{ would }}<template v-if="gateRefused">｜白名单硬闸拦截（{{ report.reasons.map(item => item.text).join("；") }}）</template>
+        </span>
+      </div>
       <div v-if="report" class="grid-2" style="margin-top:14px">
         <article class="card">
           <h3>处置</h3>

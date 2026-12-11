@@ -284,6 +284,11 @@ def judge(conn, body: dict) -> dict:
         "threshold_pct": float(channel["load_threshold_pct"]) if channel else None,
     }
     cut = watch(snapshot)
+    # 武装切口只在演练时改写判定：cut_06 武装后把未登记扩展帧伪装成已登记，
+    # 抹掉 ext_unreg，制造「白名单外扩展帧被放行」的失败现场。
+    # 生产默认 armed_cuts=0，这段不会执行；升册前还有 registry_gate 硬闸兜底。
+    if cut["cut_mutated"] and cut["mutated"].get("registered") and not snapshot["registered"]:
+        bag._codes = [code for code in bag.codes() if code != "ext_unreg"]
     disposition = "scrap"
     clean = False
     if not bag and relation in ("first", "next", "gap") and wire is not None:
